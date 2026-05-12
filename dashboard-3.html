@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cantor8 Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050d12;--panel:#0a1a22;--border:#0e3348;
+  --accent:#00e5ff;--accent2:#00ff9d;--accent3:#ff9d00;
+  --warn:#ff4d6d;--text:#c8e6f0;--muted:#3a6070;
+  --mono:'Share Tech Mono',monospace;--sans:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 40% at 50% -10%,#00e5ff0a 0%,transparent 70%),
+  repeating-linear-gradient(0deg,transparent,transparent 40px,#0e334808 40px,#0e334808 41px),
+  repeating-linear-gradient(90deg,transparent,transparent 40px,#0e334808 40px,#0e334808 41px);}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;
+  border-bottom:1px solid var(--border);background:#06131acc;backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--mono);font-size:1rem;color:var(--accent);letter-spacing:3px;
+  text-shadow:0 0 20px #00e5ff66;display:flex;align-items:center;gap:10px;}
+.logo-dot{width:8px;height:8px;background:var(--accent2);border-radius:50%;
+  animation:pulse 2s infinite;box-shadow:0 0 10px var(--accent2);}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+.hdr{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:0.7rem;color:var(--muted);}
+#clock{color:var(--accent);}
+.ri{width:6px;height:6px;border-radius:50%;background:var(--accent2);}
+.ri.flash{animation:flash 0.3s;}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:0.1}}
+main{padding:20px 24px;max-width:1300px;margin:0 auto;}
+.cfg{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.cfg label{font-size:0.7rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.cfg input{background:var(--panel);border:1px solid var(--border);color:var(--text);
+  font-family:var(--mono);font-size:0.8rem;padding:6px 12px;border-radius:4px;width:280px;outline:none;}
+.cfg input:focus{border-color:var(--accent);}
+.btn{background:#00e5ff15;border:1px solid var(--accent);color:var(--accent);
+  font-family:var(--sans);font-weight:600;font-size:0.78rem;letter-spacing:1px;
+  padding:6px 16px;border-radius:4px;cursor:pointer;text-transform:uppercase;}
+.btn:hover{background:#00e5ff25;}
+#err{display:none;background:#ff4d6d11;border:1px solid #ff4d6d33;color:var(--warn);
+  padding:12px 20px;border-radius:6px;font-family:var(--mono);font-size:0.78rem;
+  margin-bottom:16px;text-align:center;}
+#loading{text-align:center;padding:60px;font-family:var(--mono);color:var(--muted);
+  font-size:0.85rem;letter-spacing:2px;}
+.big-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;}
+.bc{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px 20px;
+  position:relative;overflow:hidden;text-align:center;}
+.bc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.bc1::before{background:linear-gradient(90deg,transparent,var(--accent3),transparent);}
+.bc2::before{background:linear-gradient(90deg,transparent,#fbbf24,transparent);}
+.bc3::before{background:linear-gradient(90deg,transparent,#a78bfa,transparent);}
+.bc-lbl{font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.bc-val{font-family:var(--mono);font-size:2rem;font-weight:bold;line-height:1;}
+.bc1 .bc-val{color:var(--accent3);}.bc2 .bc-val{color:#fbbf24;}.bc3 .bc-val{color:#a78bfa;}
+.bc-u{font-size:0.82rem;color:var(--muted);margin-left:4px;}
+.bc-sub{font-family:var(--mono);font-size:0.72rem;color:var(--muted);margin-top:10px;}
+.bc-sub .pos{color:var(--accent2);}.bc-sub .neg{color:var(--warn);}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px;}
+.sc{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 16px;}
+.sc-lbl{font-size:0.65rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.sc-val{font-family:var(--mono);font-size:1.2rem;color:var(--text);}
+.sc-u{font-size:0.68rem;color:var(--muted);margin-left:3px;}
+.sc-sub{font-family:var(--mono);font-size:0.7rem;color:var(--muted);margin-top:4px;}
+.sec-title{font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;padding-left:2px;}
+.pcfg{background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:16px 20px;margin-bottom:14px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+.pcfg label{font-size:0.7rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:4px;}
+.pcfg input{background:#050d12;border:1px solid var(--border);color:var(--text);
+  font-family:var(--mono);font-size:0.82rem;padding:5px 10px;border-radius:4px;width:110px;outline:none;}
+.pcfg input:focus{border-color:var(--accent);}
+.pcfg .hint{font-family:var(--mono);font-size:0.68rem;color:var(--muted);}
+.profit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.pc{background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:18px 18px;position:relative;overflow:hidden;text-align:center;}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.pca::before{background:linear-gradient(90deg,transparent,var(--warn),transparent);}
+.pcb::before{background:linear-gradient(90deg,transparent,var(--accent2),transparent);}
+.pcc::before{background:linear-gradient(90deg,transparent,#fbbf24,transparent);}
+.pc-lbl{font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.pc-val{font-family:var(--mono);font-size:1.6rem;font-weight:bold;line-height:1;}
+.pca .pc-val{color:var(--warn);}.pcb .pc-val{color:var(--accent2);}.pcc .pc-val{color:#fbbf24;}
+.pc-val.loss{color:var(--warn)!important;}
+.pc-u{font-size:0.78rem;color:var(--muted);margin-left:3px;}
+.pc-sub{font-family:var(--mono);font-size:0.68rem;color:var(--muted);margin-top:8px;}
+.saldo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:24px;}
+.sacc{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.sa-name{font-family:var(--sans);font-weight:700;font-size:0.88rem;color:var(--text);margin-bottom:8px;}
+.sa-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.sa-tok{font-size:0.65rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.sa-v{font-family:var(--mono);font-size:0.8rem;}
+.ccc{color:var(--accent2);}.ceth{color:#a78bfa;}.cusdcx{color:#60b4ff;}
+.tw{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;}
+.th{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);}
+.tt{font-size:0.7rem;letter-spacing:2px;color:var(--accent);text-transform:uppercase;}
+.ac{font-family:var(--mono);font-size:0.68rem;color:var(--muted);}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:9px 12px;text-align:left;font-size:0.62rem;letter-spacing:1.5px;
+  color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid #0e334840;transition:background 0.15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#00e5ff06;}
+td{padding:10px 12px;font-family:var(--mono);font-size:0.8rem;white-space:nowrap;}
+.tn{font-family:var(--sans);font-weight:700;font-size:0.9rem;color:var(--text);}
+.tr_{color:var(--accent3);}.th_{color:#fbbf24;font-weight:bold;}
+.te{color:#a78bfa;}.tup{color:var(--muted);font-size:0.75rem;}
+.tsw{color:var(--accent);}.tfe{color:var(--warn);}
+.tpp{color:var(--accent2);font-weight:bold;}.tpn{color:var(--warn);font-weight:bold;}
+.trp{color:#fbbf24;}.trn{color:var(--warn);}
+.dp{color:var(--accent2);}.dn{color:var(--warn);}.dz{color:var(--muted);}
+.rk-cell{display:flex;align-items:center;gap:8px;}
+.rk-num{font-family:var(--mono);font-size:0.85rem;font-weight:bold;min-width:60px;}
+.rk-bw{flex:1;height:4px;background:#0e334860;border-radius:2px;min-width:40px;}
+.rk-b{height:4px;border-radius:2px;transition:width 0.5s;}
+.rs{color:#ffd700;}.rk-b.rs{background:#ffd700;}
+.ra{color:#00ff9d;}.rk-b.ra{background:#00ff9d;}
+.rb_{color:#00e5ff;}.rk-b.rb_{background:#00e5ff;}
+.rc{color:var(--muted);}.rk-b.rc{background:var(--muted);}
+.sb{display:inline-block;padding:2px 7px;border-radius:3px;font-size:0.63rem;
+  letter-spacing:1px;text-transform:uppercase;font-family:var(--sans);font-weight:600;}
+.ss{background:#00e5ff1a;color:var(--accent);border:1px solid #00e5ff33;}
+.sk{background:#a855f71a;color:#c084fc;border:1px solid #a855f733;}
+.sw{background:#f59e0b1a;color:var(--accent3);border:1px solid #f59e0b33;}
+.si{background:#ffffff08;color:var(--muted);border:1px solid #ffffff11;}
+.sd{background:#00ff9d1a;color:var(--accent2);border:1px solid #00ff9d33;}
+.se{background:#ff4d6d1a;color:var(--warn);border:1px solid #ff4d6d33;}
+footer{text-align:center;padding:20px;font-family:var(--mono);font-size:0.63rem;
+  color:var(--muted);letter-spacing:2px;border-top:1px solid var(--border);margin-top:10px;}
+@media(max-width:640px){
+  main{padding:14px;}
+  .big-cards,.profit-cards{grid-template-columns:1fr;}
+  .bc-val{font-size:1.5rem;}.pc-val{font-size:1.3rem;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .saldo-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-dot"></div>CANTOR8 MONITOR</div>
+  <div class="hdr">
+    <span id="clock">--:--:--</span>
+    <span id="lupd">menghubungkan...</span>
+    <div class="ri" id="ri"></div>
+  </div>
+</header>
+<main>
+  <div class="cfg">
+    <label>Server URL</label>
+    <input type="text" id="api-url" placeholder="http://IP_SERVER:3000/api/status">
+    <button class="btn" onclick="saveUrl()">Simpan</button>
+  </div>
+  <div id="err"></div>
+  <div id="loading">⟳ MENGHUBUNGKAN KE BOT...</div>
+  <div id="content" style="display:none">
+
+    <div class="big-cards">
+      <div class="bc bc1">
+        <div class="bc-lbl">🏆 Total Reward Bulan Ini</div>
+        <div class="bc-val" id="b1">—<span class="bc-u">CC</span></div>
+        <div class="bc-sub" id="b1s">—</div>
+      </div>
+      <div class="bc bc2">
+        <div class="bc-lbl">⚡ Reward / Jam</div>
+        <div class="bc-val" id="b2">—<span class="bc-u">CC/h</span></div>
+        <div class="bc-sub">rata-rata semua akun aktif</div>
+      </div>
+      <div class="bc bc3">
+        <div class="bc-lbl">📈 Estimasi / 24 Jam</div>
+        <div class="bc-val" id="b3">—<span class="bc-u">CC</span></div>
+        <div class="bc-sub">proyeksi berdasarkan reward/jam</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="sc">
+        <div class="sc-lbl">Total Akun</div>
+        <div class="sc-val" id="s1">—<span class="sc-u">akun</span></div>
+        <div class="sc-sub" id="s1b">— aktif</div>
+      </div>
+      <div class="sc">
+        <div class="sc-lbl">Total Swap</div>
+        <div class="sc-val" id="s2" style="color:var(--accent)">—<span class="sc-u">tx</span></div>
+        <div class="sc-sub">semua akun</div>
+      </div>
+      <div class="sc">
+        <div class="sc-lbl">CC (total)</div>
+        <div class="sc-val" id="s3" style="color:var(--accent2)">—<span class="sc-u">CC</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-lbl">cETH (total)</div>
+        <div class="sc-val" id="s4" style="color:#a78bfa">—<span class="sc-u">cETH</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-lbl">USDCx (total)</div>
+        <div class="sc-val" id="s5" style="color:#60b4ff">—<span class="sc-u">USDC</span></div>
+      </div>
+    </div>
+
+    <div class="sec-title">📊 Kalkulasi Profit / Loss</div>
+    <div class="pcfg">
+      <div>
+        <label>Fee per Swap (CC)</label>
+        <input type="number" id="cfg-fee" placeholder="0.01" step="0.001" min="0">
+      </div>
+      <div>
+        <label>Modal Awal per Akun (CC)</label>
+        <input type="number" id="cfg-modal" placeholder="50" step="0.1" min="0">
+      </div>
+      <button class="btn" onclick="saveProfit()">Hitung</button>
+      <span class="hint">Disimpan otomatis di browser</span>
+    </div>
+
+    <div class="profit-cards">
+      <div class="pc pca">
+        <div class="pc-lbl">💸 Total Fee Terpakai</div>
+        <div class="pc-val" id="pf">—<span class="pc-u">CC</span></div>
+        <div class="pc-sub" id="pfs">fee/swap × total swap</div>
+      </div>
+      <div class="pc pcb">
+        <div class="pc-lbl">💰 Net Profit</div>
+        <div class="pc-val" id="pp">—<span class="pc-u">CC</span></div>
+        <div class="pc-sub">reward − total fee</div>
+      </div>
+      <div class="pc pcc">
+        <div class="pc-lbl">📈 ROI</div>
+        <div class="pc-val" id="pr">—<span class="pc-u">%</span></div>
+        <div class="pc-sub" id="prs">net profit / modal × 100</div>
+      </div>
+    </div>
+
+    <div class="sec-title">💰 Saldo Per Akun</div>
+    <div class="saldo-grid" id="sg"></div>
+
+    <div class="sec-title">⬡ Detail & Peringkat Akun</div>
+    <div class="tw">
+      <div class="th">
+        <span class="tt">Urutan sesuai nomor akun</span>
+        <span class="ac" id="acc-count"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Akun</th><th>Peringkat</th><th>Reward</th><th>Δ Uptime</th>
+            <th style="color:#fbbf24">CC/Jam</th><th style="color:#a78bfa">Est/24h</th>
+            <th>Swap</th><th style="color:var(--warn)">Fee</th>
+            <th>Net Profit</th><th>ROI</th><th>Uptime</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+<footer>CANTOR8 MONITOR · AUTO REFRESH 10s · DATA DARI BOT LOKAL</footer>
+<script>
+const LK='c8_api_url',LF='c8_fee',LM='c8_modal';
+let URL_=localStorage.getItem(LK)||'';
+let fee=parseFloat(localStorage.getItem(LF))||0.01;
+let modal=parseFloat(localStorage.getItem(LM))||50;
+const $=id=>document.getElementById(id);
+$('cfg-fee').value=fee;$('cfg-modal').value=modal;
+if(URL_)$('api-url').value=URL_;
+function saveUrl(){URL_=$('api-url').value.trim();if(URL_)localStorage.setItem(LK,URL_);fetch_();}
+function saveProfit(){fee=parseFloat($('cfg-fee').value)||0.01;modal=parseFloat($('cfg-modal').value)||50;localStorage.setItem(LF,fee);localStorage.setItem(LM,modal);fetch_();}
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false});},1000);
+$('clock').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false});
+function fmt_up(st){const ms=Date.now()-st,h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h>0?`${h}j ${m}m`:`${m}m`;}
+function rph(a){const h=(Date.now()-a.startTime)/3600000;if(h<0.05||!a.diffReward||a.diffReward<=0)return 0;return a.diffReward/h;}
+function rkc(r){if(!r||r<=0)return'rc';if(r<=100)return'rs';if(r<=1000)return'ra';if(r<=5000)return'rb_';return'rc';}
+function rkw(r){if(!r||r<=0)return 0;return Math.max(4,100-(r/20000)*100);}
+function fdelta(v){if(!v||v===0)return`<span class="dz">+0.00 CC</span>`;return`<span class="${v>0?'dp':'dn'}">${v>0?'+':''}${v.toFixed(2)} CC</span>`;}
+function sbadge(st){const s=(st||'init').toLowerCase();let c='si',l=st||'init';
+  if(s.includes('swap')){c='ss';l='swapping';}
+  else if(s.includes('bulk')){c='sk';l='bulk-back';}
+  else if(s.includes('wait')||s.includes('menunggu')){c='sw';l=st;}
+  else if(s==='done'){c='sd';l='done';}
+  else if(s.includes('error')||s.includes('gagal')){c='se';l=st;}
+  return`<span class="sb ${c}">${l}</span>`;}
+async function fetch_(){
+  if(!URL_){$('loading').textContent='⚠ Masukkan URL server di atas lalu klik Simpan';return;}
+  try{
+    const r=await fetch(URL_,{cache:'no-store'});
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    $('err').style.display='none';$('loading').style.display='none';$('content').style.display='block';
+    render(d.total,d.accounts);
+    $('lupd').textContent='update: '+new Date().toLocaleTimeString('id-ID',{hour12:false});
+    const ri=$('ri');ri.classList.add('flash');setTimeout(()=>ri.classList.remove('flash'),400);
+  }catch(e){const eb=$('err');eb.style.display='block';eb.textContent=`⚠ Gagal konek ke bot: ${e.message} — pastikan bot jalan & URL benar`;}
+}
+function render(tot,accs){
+  let trph=0,tdiff=0,maxMs=0;
+  for(const a of accs){trph+=rph(a);tdiff+=a.diffReward||0;maxMs=Math.max(maxMs,Date.now()-a.startTime);}
+  const e24=trph*24,uh=Math.floor(maxMs/3600000),um=Math.floor((maxMs%3600000)/60000);
+  const ups=uh>0?`${uh}j ${um}m`:`${um}m`;
+  $('b1').innerHTML=`${tot.reward.toFixed(2)}<span class="bc-u">CC</span>`;
+  $('b1s').innerHTML=`Uptime <b>${ups}</b> &nbsp;·&nbsp; Δ <span class="${tdiff>=0?'pos':'neg'}">${tdiff>=0?'+':''}${tdiff.toFixed(2)} CC</span>`;
+  $('b2').innerHTML=`+${trph.toFixed(4)}<span class="bc-u">CC/h</span>`;
+  $('b3').innerHTML=`+${e24.toFixed(2)}<span class="bc-u">CC</span>`;
+  $('s1').innerHTML=`${tot.total}<span class="sc-u">akun</span>`;$('s1b').textContent=`${tot.active} aktif`;
+  $('s2').innerHTML=`${tot.swaps}<span class="sc-u">tx</span>`;
+  $('s3').innerHTML=`${tot.cc.toFixed(2)}<span class="sc-u">CC</span>`;
+  $('s4').innerHTML=`${tot.ceth.toFixed(6)}<span class="sc-u">cETH</span>`;
+  $('s5').innerHTML=`${tot.usdcx.toFixed(4)}<span class="sc-u">USDC</span>`;
+  const tf=fee*tot.swaps,tm=modal*accs.length,np=tot.reward-tf,roi=tm>0?(np/tm)*100:0;
+  $('pf').innerHTML=`${tf.toFixed(4)}<span class="pc-u">CC</span>`;
+  $('pfs').textContent=`${fee} CC/swap × ${tot.swaps} swap`;
+  $('pp').innerHTML=`${np>=0?'+':''}${np.toFixed(2)}<span class="pc-u">CC</span>`;
+  $('pp').className=`pc-val${np<0?' loss':''}`;
+  $('pr').innerHTML=`${roi>=0?'+':''}${roi.toFixed(2)}<span class="pc-u">%</span>`;
+  $('pr').className=`pc-val${roi<0?' loss':''}`;
+  $('prs').textContent=`modal total: ${tm.toFixed(0)} CC (${accs.length}×${modal})`;
+  const bn=[...accs].sort((a,b)=>(a.num||0)-(b.num||0));
+  $('sg').innerHTML=bn.map(a=>`<div class="sacc"><div class="sa-name">${a.name}</div>
+    <div class="sa-row"><span class="sa-tok">CC</span><span class="sa-v ccc">${(a.cc||0).toFixed(2)}</span></div>
+    <div class="sa-row"><span class="sa-tok">cETH</span><span class="sa-v ceth">${(a.ceth||0).toFixed(6)}</span></div>
+    <div class="sa-row"><span class="sa-tok">USDCx</span><span class="sa-v cusdcx">${(a.usdcx||0).toFixed(4)}</span></div>
+  </div>`).join('');
+  $('acc-count').textContent=`${accs.length} akun`;
+  $('tb').innerHTML=bn.map(a=>{
+    const r_=rph(a),est=r_>0?`+${(r_*24).toFixed(2)}`:'—',rs=r_>0?`+${r_.toFixed(4)}`:'—';
+    const rc=rkc(a.rank),bw=rkw(a.rank);
+    const af=fee*(a.totalSwaps||0),ap=(a.monthReward||0)-af,ar=modal>0?(ap/modal)*100:0;
+    const rdisp=a.rank>0?`<div class="rk-cell"><span class="rk-num ${rc}">#${a.rank.toLocaleString()}</span><div class="rk-bw"><div class="rk-b ${rc}" style="width:${bw}%"></div></div></div>`:`<span class="dz">—</span>`;
+    return`<tr>
+      <td class="tn">${a.name}</td><td>${rdisp}</td>
+      <td class="tr_">${(a.monthReward||0).toFixed(2)} CC</td>
+      <td>${fdelta(a.diffReward)}</td>
+      <td class="th_">${rs}</td><td class="te">${est}</td>
+      <td class="tsw">${a.totalSwaps||0}</td>
+      <td class="tfe">${af.toFixed(4)}</td>
+      <td class="${ap>=0?'tpp':'tpn'}">${ap>=0?'+':''}${ap.toFixed(2)}</td>
+      <td class="${ar>=0?'trp':'trn'}">${ar>=0?'+':''}${ar.toFixed(1)}%</td>
+      <td class="tup">${fmt_up(a.startTime)}</td>
+      <td>${sbadge(a.status)}</td>
+    </tr>`;
+  }).join('');
+}
+fetch_();setInterval(fetch_,10000);
+</script>
+</body>
+</html>
